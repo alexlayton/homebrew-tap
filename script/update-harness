@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  echo "Usage: $0 <version>" >&2
+  echo "Example: $0 0.2.0" >&2
+  exit 2
+}
+
+[[ $# -eq 1 ]] || usage
+command -v curl >/dev/null || {
+  echo "error: curl is required" >&2
+  exit 1
+}
+
+version="${1#v}"
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]] || {
+  echo "error: invalid version: $1" >&2
+  exit 2
+}
+
+tag="v${version}"
+url="https://github.com/alexlayton/harness/archive/refs/tags/${tag}.tar.gz"
+tmpfile="$(mktemp)"
+trap 'rm -f "$tmpfile"' EXIT
+
+curl --fail --location --retry 3 --output "$tmpfile" "$url"
+
+if command -v sha256sum >/dev/null; then
+  sha256="$(sha256sum "$tmpfile" | awk '{ print $1 }')"
+else
+  sha256="$(shasum -a 256 "$tmpfile" | awk '{ print $1 }')"
+fi
+[[ "$sha256" =~ ^[0-9a-f]{64}$ ]] || {
+  echo "error: could not calculate the source archive checksum" >&2
+  exit 1
+}
+
+cat > Formula/harness.rb <<EOF
+class Harness < Formula
+  desc "Fast terminal coding-agent harness"
+  homepage "https://github.com/alexlayton/harness"
+  url "${url}"
+  sha256 "${sha256}"
+  license "MIT"
+
+  depends_on "rust" => :build
+
+  def install
+    system "cargo", "install", *std_cargo_args(path: "crates/agent")
+  end
+
+  test do
+    assert_match "harness #{version}", shell_output("#{bin}/harness --version")
+  end
+end
+EOF
+
+echo "Updated Formula/harness.rb to Harness ${version}"
