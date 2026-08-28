@@ -1,14 +1,14 @@
 class Harness < Formula
-  desc "A fast coding agent for meat proxies"
+  desc "Fast terminal coding-agent harness"
   homepage "https://github.com/alexlayton/harness"
-  url "https://github.com/alexlayton/harness/archive/refs/tags/v0.1.0.tar.gz"
-  sha256 "4f4324a026c28840a8eef2ee1db21f3e5cf4968d5bc5308771e7e59122b9a860"
+  url "https://github.com/alexlayton/harness/archive/refs/tags/v0.2.0.tar.gz"
+  sha256 "b389d2c540eb658d9568b7d463be91ada7a2ff4e2daba597bed6c462d66aef71"
   license "MIT"
 
   depends_on "rust" => :build
 
   def install
-    system "cargo", "install", *std_cargo_args(path: "crates/agent")
+    system "cargo", "install", "--profile", "fast-release", *std_cargo_args(path: "crates/harness")
   end
 
   test do

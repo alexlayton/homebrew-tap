@@ -24,7 +24,7 @@ brew update
 brew upgrade harness
 ```
 
-The formula builds Harness from source on macOS and Linux. This avoids the macOS Gatekeeper problem that can occur with a downloaded binary that is not notarized. Homebrew installs Rust as a build-only dependency.
+The formula builds Harness from source on macOS and Linux with the `fast-release` Cargo profile. This avoids the macOS Gatekeeper problem that can occur with a downloaded binary that is not notarized. Homebrew installs Rust as a build-only dependency.
 
 ## Maintain the formula
 
