@@ -24,7 +24,7 @@ brew update
 brew upgrade harness
 ```
 
-The formula builds Harness from source on macOS and Linux with the `fast-release` Cargo profile. This avoids the macOS Gatekeeper problem that can occur with a downloaded binary that is not notarized. Homebrew installs Rust as a build-only dependency.
+The formula installs the prebuilt Harness release artifact for macOS on Apple Silicon or Intel and for Linux on Intel. This makes installation fast and does not require Rust.
 
 ## Maintain the formula
 
@@ -37,4 +37,4 @@ brew style Formula/harness.rb
 git diff --check
 ```
 
-`script/update-harness` downloads the GitHub source archive and updates the version URL and checksum in the formula.
+`script/update-harness` downloads the release checksum file and updates the artifact URLs and checksums in the formula.

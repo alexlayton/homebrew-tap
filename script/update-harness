@@ -20,34 +20,58 @@ version="${1#v}"
 }
 
 tag="v${version}"
-url="https://github.com/alexlayton/harness/archive/refs/tags/${tag}.tar.gz"
+release_url="https://github.com/alexlayton/harness/releases/download/${tag}"
+macos_arm_archive="harness-${tag}-aarch64-apple-darwin.tar.gz"
+macos_intel_archive="harness-${tag}-x86_64-apple-darwin.tar.gz"
+linux_intel_archive="harness-${tag}-x86_64-unknown-linux-gnu.tar.gz"
 tmpfile="$(mktemp)"
 trap 'rm -f "$tmpfile"' EXIT
 
-curl --fail --location --retry 3 --output "$tmpfile" "$url"
+curl --fail --location --retry 3 --output "$tmpfile" "${release_url}/SHA256SUMS"
 
-if command -v sha256sum >/dev/null; then
-  sha256="$(sha256sum "$tmpfile" | awk '{ print $1 }')"
-else
-  sha256="$(shasum -a 256 "$tmpfile" | awk '{ print $1 }')"
-fi
-[[ "$sha256" =~ ^[0-9a-f]{64}$ ]] || {
-  echo "error: could not calculate the source archive checksum" >&2
-  exit 1
+checksum_for() {
+  local archive="$1"
+  local checksum
+  checksum="$(awk -v name="$archive" '$2 == name { count++; value = $1 } END { if (count == 1) print value }' "$tmpfile")"
+  [[ "$checksum" =~ ^[0-9a-f]{64}$ ]] || {
+    echo "error: SHA256SUMS does not contain one valid checksum for ${archive}" >&2
+    exit 1
+  }
+  printf '%s' "$checksum"
 }
+
+macos_arm_sha256="$(checksum_for "$macos_arm_archive")"
+macos_intel_sha256="$(checksum_for "$macos_intel_archive")"
+linux_intel_sha256="$(checksum_for "$linux_intel_archive")"
 
 cat > Formula/harness.rb <<EOF
 class Harness < Formula
   desc "Fast terminal coding-agent harness"
   homepage "https://github.com/alexlayton/harness"
-  url "${url}"
-  sha256 "${sha256}"
+  version "${version}"
   license "MIT"
 
-  depends_on "rust" => :build
+  on_macos do
+    on_arm do
+      url "${release_url}/${macos_arm_archive}"
+      sha256 "${macos_arm_sha256}"
+    end
+    on_intel do
+      url "${release_url}/${macos_intel_archive}"
+      sha256 "${macos_intel_sha256}"
+    end
+  end
+
+  on_linux do
+    depends_on arch: :x86_64
+    on_intel do
+      url "${release_url}/${linux_intel_archive}"
+      sha256 "${linux_intel_sha256}"
+    end
+  end
 
   def install
-    system "cargo", "install", "--profile", "fast-release", *std_cargo_args(path: "crates/harness")
+    bin.install "harness"
   end
 
   test do
