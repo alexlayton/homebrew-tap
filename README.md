@@ -28,7 +28,12 @@ The formula installs the prebuilt Harness release artifact for macOS on Apple Si
 
 ## Maintain the formula
 
-The Harness release must be published on GitHub before users can install it. For each new Harness release, update this tap with:
+The formula updates automatically. The `Update Harness formula` workflow runs `script/update-harness` and pushes the result to `main` when:
+
+- The 6-hour schedule finds a newer latest release.
+- You run the workflow manually from the Actions tab (optionally with a version).
+
+To update the formula by hand:
 
 ```sh
 script/update-harness 0.2.0

@@ -1,0 +1,57 @@
+name: Update Harness formula
+
+on:
+  # Manual run: leave the version empty to use the latest release.
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Harness version (for example 0.5.0). Empty means latest."
+        required: false
+  # Check for a new latest release every 6 hours.
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-harness
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Resolve version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          version="${INPUT_VERSION:-}"
+          if [[ -z "$version" ]]; then
+            # "Latest" excludes drafts and prereleases.
+            version="$(gh release view --repo alexlayton/harness --json tagName --jq .tagName)"
+          fi
+          echo "version=${version#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Update formula
+        run: |
+          script/update-harness "${{ steps.version.outputs.version }}"
+          ruby -c Formula/harness.rb
+
+      - name: Commit and push
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if git diff --quiet -- Formula/harness.rb; then
+            echo "Formula is already at Harness ${VERSION}."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/harness.rb
+          git commit -m "updated harness to ${VERSION}"
+          git push origin HEAD:main
