@@ -13,16 +13,12 @@ defaults:
 
 jobs:
   test-bot:
-    strategy:
-      matrix:
-        os: [macos-26]
-        include:
-          - os: ubuntu-latest
-            container:
-              image: ghcr.io/homebrew/brew:main
-              options: --privileged
-    runs-on: ${{ matrix.os }}
-    container: ${{ fromJSON(toJSON(matrix.container)) }}
+    # Formula installs prebuilt release binaries, and tap syntax checks cover
+    # all OS/arch combinations, so one Linux job is enough.
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/homebrew/brew:main
+      options: --privileged
     permissions:
       actions: read
       checks: read
@@ -39,8 +35,8 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.set-up-homebrew.outputs.gems-path }}
-          key: ${{ matrix.os }}-rubygems-${{ steps.set-up-homebrew.outputs.gems-hash }}
-          restore-keys: ${{ matrix.os }}-rubygems-
+          key: ubuntu-latest-rubygems-${{ steps.set-up-homebrew.outputs.gems-hash }}
+          restore-keys: ubuntu-latest-rubygems-
 
       - run: brew test-bot --only-cleanup-before
       - run: brew test-bot --only-setup
