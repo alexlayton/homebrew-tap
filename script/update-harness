@@ -24,6 +24,7 @@ release_url="https://github.com/alexlayton/harness/releases/download/${tag}"
 macos_arm_archive="harness-${tag}-aarch64-apple-darwin.tar.gz"
 macos_intel_archive="harness-${tag}-x86_64-apple-darwin.tar.gz"
 linux_intel_archive="harness-${tag}-x86_64-unknown-linux-gnu.tar.gz"
+linux_arm_archive="harness-${tag}-aarch64-unknown-linux-gnu.tar.gz"
 tmpfile="$(mktemp)"
 trap 'rm -f "$tmpfile"' EXIT
 
@@ -43,12 +44,12 @@ checksum_for() {
 macos_arm_sha256="$(checksum_for "$macos_arm_archive")"
 macos_intel_sha256="$(checksum_for "$macos_intel_archive")"
 linux_intel_sha256="$(checksum_for "$linux_intel_archive")"
+linux_arm_sha256="$(checksum_for "$linux_arm_archive")"
 
 cat > Formula/harness.rb <<EOF
 class Harness < Formula
   desc "Fast terminal coding-agent harness"
   homepage "https://github.com/alexlayton/harness"
-  version "${version}"
   license "MIT"
 
   on_macos do
@@ -63,7 +64,10 @@ class Harness < Formula
   end
 
   on_linux do
-    depends_on arch: :x86_64
+    on_arm do
+      url "${release_url}/${linux_arm_archive}"
+      sha256 "${linux_arm_sha256}"
+    end
     on_intel do
       url "${release_url}/${linux_intel_archive}"
       sha256 "${linux_intel_sha256}"

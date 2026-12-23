@@ -1,25 +1,27 @@
 class Harness < Formula
   desc "Fast terminal coding-agent harness"
   homepage "https://github.com/alexlayton/harness"
-  version "0.5.0"
   license "MIT"
 
   on_macos do
     on_arm do
-      url "https://github.com/alexlayton/harness/releases/download/v0.5.0/harness-v0.5.0-aarch64-apple-darwin.tar.gz"
-      sha256 "2ec7dd4dbd58f77fabe7c5f39637c1809df07d622422f2870ff3f468adcf8705"
+      url "https://github.com/alexlayton/harness/releases/download/v0.14.3/harness-v0.14.3-aarch64-apple-darwin.tar.gz"
+      sha256 "0942d2b518e74d542b2e9fdaa2a658e107b56e12dc0ceda379c7b7a5fe6c3930"
     end
     on_intel do
-      url "https://github.com/alexlayton/harness/releases/download/v0.5.0/harness-v0.5.0-x86_64-apple-darwin.tar.gz"
-      sha256 "7e9141e256e20c25cbaa4876ee9ec0c14b0f74f20a3ba68aa91ac6a3c0087b5a"
+      url "https://github.com/alexlayton/harness/releases/download/v0.14.3/harness-v0.14.3-x86_64-apple-darwin.tar.gz"
+      sha256 "c31cc660f7f4b91c9bb15d1d41dfe4801bc5dc70430ae26e50321253e1dae30f"
     end
   end
 
   on_linux do
-    depends_on arch: :x86_64
+    on_arm do
+      url "https://github.com/alexlayton/harness/releases/download/v0.14.3/harness-v0.14.3-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "3411234711dda0df7bc9871ff18d59b584096764c44cf6c143486c2868d15f03"
+    end
     on_intel do
-      url "https://github.com/alexlayton/harness/releases/download/v0.5.0/harness-v0.5.0-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "63afdebcb1f6457d874f87c35b3a526142d160cfe3ace25a6d5e3924192d816e"
+      url "https://github.com/alexlayton/harness/releases/download/v0.14.3/harness-v0.14.3-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "842b46b8d454534e40a9a65a341e2fa7e5ffb8ecf9a5474372df7c4958091cc4"
     end
   end
 

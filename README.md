@@ -24,7 +24,7 @@ brew update
 brew upgrade harness
 ```
 
-The formula installs the prebuilt Harness release artifact for macOS on Apple Silicon or Intel and for Linux on Intel. This makes installation fast and does not require Rust.
+The formula installs the prebuilt Harness release artifact for macOS and Linux on arm64 or Intel. This makes installation fast and does not require Rust.
 
 ## Maintain the formula
 
